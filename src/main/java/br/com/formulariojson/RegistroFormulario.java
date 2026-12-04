@@ -1,4 +1,3 @@
-
 package br.com.formulariojson;
 
 public class RegistroFormulario {
@@ -16,7 +15,6 @@ public class RegistroFormulario {
     public RegistroFormulario(String nome, String email,
             String telefone, String curso,
             String turno, String observacoes) {
-
         this.nome = nome;
         this.email = email;
         this.telefone = telefone;
@@ -73,4 +71,3 @@ public class RegistroFormulario {
         this.observacoes = observacoes;
     }
 }
-
