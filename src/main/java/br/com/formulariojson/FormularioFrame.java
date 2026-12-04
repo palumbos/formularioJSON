@@ -43,13 +43,16 @@ public class FormularioFrame extends JFrame {
     private final JButton btnGravar =
             new JButton("Gravar");
 
+    private final JLabel lblStatus = new JLabel(" ");
+
     public FormularioFrame() {
 
         setTitle("Formulário de Contato");
         setSize(550, 650);
+        setMinimumSize(new Dimension(500, 600));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        setResizable(false);
+        setResizable(true);
 
         criarInterface();
 
@@ -79,8 +82,8 @@ public class FormularioFrame extends JFrame {
 
         formulario.setBackground(new Color(245, 247, 250));
 
-        adicionarCampo(formulario, "Nome:", txtNome);
-        adicionarCampo(formulario, "E-mail:", txtEmail);
+        adicionarCampo(formulario, "Nome (obrigatório):", txtNome);
+        adicionarCampo(formulario, "E-mail (obrigatório):", txtEmail);
         adicionarCampo(formulario, "Telefone:", txtTelefone);
         adicionarCampo(formulario, "Curso:", txtCurso);
         adicionarCampo(formulario, "Turno:", cbTurno);
@@ -104,9 +107,7 @@ public class FormularioFrame extends JFrame {
 
         principal.add(formulario, BorderLayout.CENTER);
 
-        JPanel botoes = new JPanel(new FlowLayout(
-                FlowLayout.CENTER, 20, 10
-        ));
+        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 10));
 
         botoes.setBackground(new Color(245, 247, 250));
 
@@ -125,7 +126,12 @@ public class FormularioFrame extends JFrame {
         botoes.add(btnLimpar);
         botoes.add(btnGravar);
 
-        principal.add(botoes, BorderLayout.SOUTH);
+        JPanel rodape = new JPanel(new BorderLayout());
+        rodape.setBackground(new Color(245, 247, 250));
+        lblStatus.setForeground(new Color(45, 95, 65));
+        rodape.add(lblStatus, BorderLayout.CENTER);
+        rodape.add(botoes, BorderLayout.SOUTH);
+        principal.add(rodape, BorderLayout.SOUTH);
 
         setContentPane(principal);
     }
@@ -224,40 +230,45 @@ public class FormularioFrame extends JFrame {
 
     private boolean validarCampos() {
 
-        if (txtNome.getText().trim().isEmpty()) {
+        String nome = txtNome.getText().trim();
+        String email = txtEmail.getText().trim();
+        String telefone = txtTelefone.getText().trim();
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "O campo Nome é obrigatório."
-            );
-
-            txtNome.requestFocus();
+        if (nome.isEmpty()) {
+            mostrarErro("Informe o nome.", txtNome);
             return false;
         }
 
-        if (txtEmail.getText().trim().isEmpty()) {
+        if (email.isEmpty()) {
+            mostrarErro("Informe o e-mail.", txtEmail);
+            return false;
+        }
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "O campo E-mail é obrigatório."
-            );
+        if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            mostrarErro("Informe um e-mail válido.", txtEmail);
+            return false;
+        }
 
-            txtEmail.requestFocus();
+        if (!telefone.isEmpty()
+                && !telefone.replaceAll("\\D", "").matches("\\d{10,11}")) {
+            mostrarErro("Informe um telefone com DDD (10 ou 11 dígitos).", txtTelefone);
             return false;
         }
 
         if (cbTurno.getSelectedIndex() == 0) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Selecione um turno."
-            );
-
+            mostrarErro("Selecione um turno.", cbTurno);
             cbTurno.requestFocus();
             return false;
         }
 
+        lblStatus.setText(" ");
         return true;
+    }
+
+    private void mostrarErro(String mensagem, JComponent campo) {
+        lblStatus.setForeground(new Color(170, 45, 45));
+        lblStatus.setText(mensagem);
+        campo.requestFocusInWindow();
     }
 
     private void limparCampos() {
@@ -270,6 +281,7 @@ public class FormularioFrame extends JFrame {
         cbTurno.setSelectedIndex(0);
 
         areaObservacoes.setText("");
+        lblStatus.setText(" ");
 
         txtNome.requestFocus();
     }
