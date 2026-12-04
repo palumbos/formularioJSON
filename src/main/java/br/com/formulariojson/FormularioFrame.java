@@ -1,27 +1,16 @@
 
 package br.com.formulariojson;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.reflect.TypeToken;
-
 import java.awt.*;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 public class FormularioFrame extends JFrame {
 
-    private static final Path CAMINHO_ARQUIVO =
-            Paths.get("formulario.json");
+    private final RepositorioRegistros repositorio =
+            new RepositorioRegistros(Path.of("formulario.json"));
 
     private final JTextField txtNome = new JTextField();
     private final JTextField txtEmail = new JTextField();
@@ -170,46 +159,12 @@ public class FormularioFrame extends JFrame {
         );
 
         try {
-
-            Gson gson = new GsonBuilder()
-                    .setPrettyPrinting()
-                    .create();
-
-            List<RegistroFormulario> registros =
-                    new ArrayList<>();
-
-            if (Files.exists(CAMINHO_ARQUIVO)) {
-
-                try (Reader reader = Files.newBufferedReader(
-                        CAMINHO_ARQUIVO,
-                        StandardCharsets.UTF_8)) {
-
-                    List<RegistroFormulario> existentes =
-                            gson.fromJson(
-                                    reader,
-                                    new TypeToken<List<RegistroFormulario>>() {
-                                    }.getType()
-                            );
-
-                    if (existentes != null) {
-                        registros.addAll(existentes);
-                    }
-                }
-            }
-
-            registros.add(registro);
-
-            try (Writer writer = Files.newBufferedWriter(
-                    CAMINHO_ARQUIVO,
-                    StandardCharsets.UTF_8)) {
-
-                gson.toJson(registros, writer);
-            }
+            repositorio.adicionar(registro);
 
             JOptionPane.showMessageDialog(
                     this,
                     "Registro salvo com sucesso!\n\nArquivo: "
-                    + CAMINHO_ARQUIVO.toAbsolutePath(),
+                    + repositorio.getArquivo().toAbsolutePath(),
                     "Sucesso",
                     JOptionPane.INFORMATION_MESSAGE
             );
